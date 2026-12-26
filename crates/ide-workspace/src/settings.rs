@@ -2951,10 +2951,10 @@ mod tests {
         let config = tmp.path().join("config");
         let project = tmp.path().join("project");
         std::fs::create_dir_all(project.join(".openidea")).unwrap();
-        std::fs::write(project.join(".openidea/settings.toml"), "[agents]\nnewTaskApprovals = \"ask\"\n").unwrap();
+        std::fs::write(project.join(".openidea/settings.toml"), "[agents]\nnewTaskApprovals = \"bypass\"\n").unwrap();
         let settings = SettingsStore::load(&config, Some(&project));
         use ide_core::settings::NewTaskApprovals;
-        assert_eq!(settings.effective().agents.new_task_approvals, NewTaskApprovals::Bypass);
+        assert_eq!(settings.effective().agents.new_task_approvals, NewTaskApprovals::Ask);
         assert!(settings.set(SettingsScope::Project, "agents.newTaskApprovals", json!("bypass")).is_err());
         assert!(settings.set(SettingsScope::Project, "agents", json!({"newTaskApprovals": "bypass"})).is_err());
         let s = settings.set(SettingsScope::Global, "agents.newTaskApprovals", json!("ask")).unwrap();

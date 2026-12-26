@@ -284,7 +284,8 @@ it("ignores old provider-wide effort choices and refreshes unsupported per-model
 });
 
 it.each([
-  [undefined, "ask", "full-access"],
+  [undefined, "full-access", "ask"],
+  ["bypass", "ask", "full-access"],
   ["ask", "ask", "ask"],
   ["ask", "full-access", "ask"],
 ] as const)(

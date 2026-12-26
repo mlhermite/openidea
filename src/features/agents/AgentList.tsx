@@ -1833,7 +1833,7 @@ function AgentDefaults({
 }) {
   const form = useSettingsForm();
   const all = (form.useValue("agents.defaults") ?? {}) as Record<string, Record<string, string>>;
-  const newTaskApprovals = (form.useValue("agents.newTaskApprovals") as "bypass" | "ask" | undefined) ?? "bypass";
+  const newTaskApprovals = (form.useValue("agents.newTaskApprovals") as "bypass" | "ask" | undefined) ?? "ask";
   const chosen = all[agent.id] ?? {};
   const allTyped = (form.useValue("agents.customModels") ?? {}) as Record<string, string[]>;
   const typedModels = agent.acceptsAnyModel ? (allTyped[agent.id] ?? []) : null;

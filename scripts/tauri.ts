@@ -60,7 +60,6 @@ async function main(): Promise<number> {
   if ("existing" in claim) {
     console.log("Development session already running for this worktree:");
     console.log(JSON.stringify(claim.existing, null, 2));
-    console.log("Use pnpm dev:status to find its MCP port.");
     return 0;
   }
   let vite: import("vite").ViteDevServer | undefined;
@@ -74,7 +73,6 @@ async function main(): Promise<number> {
     session.devUrl = vite.resolvedUrls?.local[0] ?? vite.resolvedUrls?.network[0];
     if (!session.devUrl) throw new Error("Vite did not expose a development URL");
     console.log(JSON.stringify(session, null, 2));
-    console.log("Use pnpm dev:status after the app starts to find its MCP port.");
     return await runCli(withDevConfig(args, session.devUrl));
   } finally {
     await vite?.close();

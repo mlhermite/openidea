@@ -381,12 +381,7 @@ impl Host {
             let settings = settings.clone();
             lsp.set_locale_hook(Box::new(move || settings.effective().appearance.locale));
         }
-        {
-            let settings = settings.clone();
-            lsp.set_requests_blocked_hook(Box::new(move || {
-                settings.read_effective(|s| s.general.block_background_requests)
-            }));
-        }
+        lsp.set_requests_blocked_hook(Box::new(|| true));
         {
             let settings = settings.clone();
             let root = root.to_path_buf();

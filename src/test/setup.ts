@@ -1,4 +1,20 @@
-export {};
+import { vi } from "vitest";
+
+// This fork always blocks background requests. Upstream's tests of the lookups themselves run with
+// the setting deciding, as upstream has it; `backgroundRequests.test.ts` checks the real module.
+vi.mock("@/platform/backgroundRequests", async () => {
+  const { useProject } = await import("@/platform/project");
+  type Settings = { general?: { blockBackgroundRequests?: boolean } } | null | undefined;
+  const blocked = (settings: unknown = useProject.getState().settings) =>
+    (settings as Settings)?.general?.blockBackgroundRequests === true;
+  return {
+    backgroundRequestsBlocked: blocked,
+    onBackgroundRequestsChange: (listener: () => void) =>
+      useProject.subscribe((s, prev) => {
+        if (blocked(s.settings) !== blocked(prev.settings)) listener();
+      }),
+  };
+});
 
 // jsdom has no layout: give elements a size so virtualized lists render rows.
 // Skip DOM/React testing imports for `// @vitest-environment node` files.

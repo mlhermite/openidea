@@ -15,15 +15,11 @@ use service::{Refusal, Service};
 use std::path::PathBuf;
 
 const TOKEN: &str = "session";
-#[cfg(debug_assertions)]
-const DEVELOPMENT_SERVICE: Option<&str> = Some("https://api-staging.openidea.sh");
-#[cfg(not(debug_assertions))]
-const DEVELOPMENT_SERVICE: Option<&str> = None;
 
-/// The account service this build uses (`OPENIDEA_CLOUD_URL` at compile time; development builds
-/// use staging). Without one the IDE offers no account.
+/// The account service this build uses (`OPENIDEA_CLOUD_URL` at compile time). Without one the
+/// IDE offers no account, which is how this fork is built.
 pub fn service_url() -> Option<&'static str> {
-    option_env!("OPENIDEA_CLOUD_URL").map(str::trim).filter(|url| !url.is_empty()).or(DEVELOPMENT_SERVICE)
+    option_env!("OPENIDEA_CLOUD_URL").map(str::trim).filter(|url| !url.is_empty())
 }
 
 /// Who is signed in.

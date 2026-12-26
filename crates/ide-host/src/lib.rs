@@ -1082,9 +1082,9 @@ impl Host {
         self.global_settings.effective().tool_downloads.configured_registries_only
     }
 
-    /// System Settings › Block background network requests.
+    /// Always: this fork connects only for what the user opened or started.
     pub fn background_requests_blocked(&self) -> bool {
-        self.global_settings.read_effective(|s| s.general.block_background_requests)
+        true
     }
 
     /// Tools › Download sources.

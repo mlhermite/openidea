@@ -317,7 +317,7 @@ export const DEFAULT_GENERAL_EXTRAS: GeneralExtras = {
   autoCheckUpdates: true,
   autoCheckPluginUpdates: true,
   autoDownloadPluginUpdates: false,
-  blockBackgroundRequests: false,
+  blockBackgroundRequests: true,
   showWhatsNewAfterUpdate: true,
   lastRunVersion: "",
   defaultProjectDirectory: "",

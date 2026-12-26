@@ -1,13 +1,9 @@
-import { useProject } from "./project";
-
-/** System Settings › Block background network requests (`general.blockBackgroundRequests`). */
-export function backgroundRequestsBlocked(settings = useProject.getState().settings): boolean {
-  return settings?.general?.blockBackgroundRequests === true;
+/** Always blocked in this fork: it connects only for what the user opened or started. */
+export function backgroundRequestsBlocked(): boolean {
+  return true;
 }
 
-/** Calls `listener` when the setting is switched. */
-export function onBackgroundRequestsChange(listener: () => void): () => void {
-  return useProject.subscribe((s, prev) => {
-    if (backgroundRequestsBlocked(s.settings) !== backgroundRequestsBlocked(prev.settings)) listener();
-  });
+/** The answer never changes, so `listener` is never called. */
+export function onBackgroundRequestsChange(_listener: () => void): () => void {
+  return () => {};
 }

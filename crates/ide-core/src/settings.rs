@@ -1503,7 +1503,7 @@ impl Default for GeneralSettings {
             auto_check_updates: true,
             auto_check_plugin_updates: true,
             auto_download_plugin_updates: false,
-            block_background_requests: false,
+            block_background_requests: true,
             show_whats_new_after_update: true,
             last_run_version: String::new(),
         }

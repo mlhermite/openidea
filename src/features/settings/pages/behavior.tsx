@@ -1730,17 +1730,6 @@ export const BEHAVIOR_PAGES: PageSpec[] = [
         ],
       },
       {
-        title: "Network",
-        options: [
-          {
-            kind: "toggle",
-            key: "general.blockBackgroundRequests",
-            label: "Block background network requests",
-            hint: "OpenIDEA stops looking on its own for new versions of the IDE, language servers, plugins, agents and dependencies, and for incoming commits and pull requests. What you open or start still connects. Agents, language servers, build tools, plugins, Settings Sync and paired devices connect as before.",
-          },
-        ],
-      },
-      {
         title: "Caches",
         options: [
           {

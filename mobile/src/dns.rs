@@ -458,8 +458,8 @@ mod tests {
         assert_eq!(fallback_hits.load(Ordering::Relaxed), 0);
 
         // 3. IP literals bypass both OS lookup and fallback.
-        let literal: Vec<_> = resolver.lookup_ipv4("122.51.164.233", Duration::from_secs(3)).await.unwrap().collect();
-        assert_eq!(literal, vec![IpAddr::V4(Ipv4Addr::new(122, 51, 164, 233))]);
+        let literal: Vec<_> = resolver.lookup_ipv4("192.0.2.1", Duration::from_secs(3)).await.unwrap().collect();
+        assert_eq!(literal, vec![IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1))]);
         assert_eq!(fallback_hits.load(Ordering::Relaxed), 0);
 
         // 4. OS resolver returns empty (NODATA across families) -> escalates to fallback.

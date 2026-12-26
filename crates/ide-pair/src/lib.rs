@@ -215,11 +215,7 @@ pub fn load_or_create_key(file: &Path) -> std::io::Result<SecretKey> {
     Ok(key)
 }
 
-/// The default pairing relay (`https://122.51.164.233`): also the default value of the
-/// `mobile.relayUrls` setting, so an unconfigured setup pairs through it.
-pub const OPENIDEA_RELAY: &str = "https://122.51.164.233";
-
-/// Optional custom relay URL overriding the default relay map (`OPENIDEA_IROH_RELAY_URL`).
+/// Optional custom relay URL overriding the configured relays (`OPENIDEA_IROH_RELAY_URL`).
 pub const RELAY_URL_ENV: &str = "OPENIDEA_IROH_RELAY_URL";
 
 /// Parses the configured relay URLs (`Tools › Mobile Pairing`, separated by commas or
@@ -239,30 +235,26 @@ pub fn parse_relays(value: &str) -> Vec<RelayUrl> {
         .collect()
 }
 
-/// Parses configured relay URLs and falls back to [`OPENIDEA_RELAY`] when nothing usable is set,
-/// so desktop, `openidea-server`, and the phone app stay consistent on empty or invalid config.
+/// The relays the user configured. There is no built-in one: without any, pairing works between
+/// devices that reach each other directly.
 pub fn configured_relays(value: &str) -> Vec<RelayUrl> {
-    let relays = parse_relays(value);
-    if relays.is_empty() { vec![OPENIDEA_RELAY.parse().expect("OpenIDEA relay URL")] } else { relays }
+    parse_relays(value)
 }
 
-fn pairing_relays(mode: RelayMode, configured: &[RelayUrl]) -> RelayMode {
-    if mode != RelayMode::Default {
-        return mode;
-    }
-    let map = mode.relay_map();
-    for url in configured {
+/// Only the configured relays, never iroh's public ones.
+fn pairing_relays(configured: &[RelayUrl]) -> RelayMode {
+    let Some((first, rest)) = configured.split_first() else { return RelayMode::Disabled };
+    let map = iroh::RelayMap::from(first.clone());
+    for url in rest {
         map.insert(url.clone(), Arc::new(url.clone().into()));
     }
     RelayMode::Custom(map)
 }
 
-/// Shared by desktops, remote hosts and phones. Keep n0 address lookup and let iroh measure the
-/// configured relays alongside the default production relays.
+/// Shared by desktops, remote hosts and phones. No public relay and no public address lookup:
+/// an endpoint contacts its peers and the configured relays only.
 pub fn endpoint_builder(key: SecretKey, relays: &[RelayUrl]) -> iroh::endpoint::Builder {
-    Endpoint::builder(iroh::endpoint::presets::N0)
-        .secret_key(key)
-        .relay_mode(pairing_relays(iroh::endpoint::default_relay_mode(), relays))
+    Endpoint::builder(iroh::endpoint::presets::Minimal).secret_key(key).relay_mode(pairing_relays(relays))
 }
 
 fn configured_endpoint_builder(key: SecretKey, relays: &[RelayUrl]) -> Result<iroh::endpoint::Builder, PairError> {
@@ -278,8 +270,7 @@ fn configured_endpoint_builder(key: SecretKey, relays: &[RelayUrl]) -> Result<ir
 }
 
 /// The host/desktop's listening endpoint: its key from `key_file`, relays and address lookup,
-/// accepting paired phones and desktops over the configured `relays` (the setting's value,
-/// whose default is [`OPENIDEA_RELAY`]).
+/// accepting paired phones and desktops directly and over the configured `relays`.
 pub async fn bind_desktop(key_file: &Path, relays: &[RelayUrl]) -> Result<Endpoint, PairError> {
     let key = load_or_create_key(key_file)?;
     let make_builder = || -> Result<iroh::endpoint::Builder, PairError> {

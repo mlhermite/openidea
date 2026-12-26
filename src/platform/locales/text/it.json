@@ -9579,7 +9579,7 @@
   "Relative to the project; empty uses the project's default file.": "Relativo al progetto; vuoto usa il file predefinito del progetto.",
   "Relative within the project": "Relativo all'interno del progetto",
   "Relay URLs": "URL dei relay",
-  "Relay servers that phones and this computer pair through, separated by commas. Defaults to the built-in relay (https://122.51.164.233); run your own relay to cut latency or when the built-in one is unreachable. The server and the phone read their own configuration. Takes effect after a restart.": "Server relay tramite cui si associano telefoni e questo computer, separati da virgole. Il valore predefinito è il relay integrato (https://122.51.164.233); esegui un tuo relay per ridurre la latenza o quando quello integrato non è raggiungibile. Il server e il telefono leggono la propria configurazione. Ha effetto dopo un riavvio.",
+  "Relay servers that phones and this computer pair through, separated by commas. Without one, they pair only when they reach each other directly, as on the same network. The server and the phone read their own configuration. Takes effect after a restart.": "Server relay tramite cui si associano telefoni e questo computer, separati da virgole. Senza relay si associano solo quando si raggiungono direttamente, ad esempio sulla stessa rete. Il server e il telefono leggono la propria configurazione. Ha effetto dopo un riavvio.",
   "Release": "Release",
   "Reload": "Ricarica",
   "Relevance": "Pertinenza",

@@ -2,28 +2,16 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 #[test]
-fn empty_relays_leave_the_production_relay_map_untouched() {
-    let default = RelayMode::Default.relay_map();
-    let map = pairing_relays(RelayMode::Default, &[]).relay_map();
-    assert_eq!(map.len(), default.len());
-    for url in default.urls::<Vec<_>>() {
-        assert_eq!(map.get(&url), default.get(&url));
-    }
-    assert_eq!(pairing_relays(RelayMode::Staging, &[]), RelayMode::Staging);
-    assert_eq!(pairing_relays(RelayMode::Disabled, &[]), RelayMode::Disabled);
+fn without_configured_relays_there_is_none() {
+    assert_eq!(pairing_relays(&[]), RelayMode::Disabled);
 }
 
 #[test]
-fn configured_relays_are_added_and_the_default_one_is_not_implied() {
-    let default = RelayMode::Default.relay_map();
-    let builtin: RelayUrl = OPENIDEA_RELAY.parse().unwrap();
-    assert!(!default.urls::<Vec<_>>().contains(&builtin));
-
+fn only_the_configured_relays_are_used() {
     let configured = parse_relays("https://relay.example.net, not-a-url,, https://relay2.example:3340");
     assert_eq!(configured.len(), 2);
-    let map = pairing_relays(RelayMode::Default, &configured).relay_map();
-    assert_eq!(map.len(), default.len() + 2);
-    assert!(map.get(&builtin).is_none());
+    let map = pairing_relays(&configured).relay_map();
+    assert_eq!(map.len(), 2);
     for url in &configured {
         assert!(map.get(url).is_some());
     }
@@ -37,10 +25,9 @@ fn parse_relays_takes_commas_and_whitespace() {
 }
 
 #[test]
-fn configured_relays_falls_back_to_builtin_when_empty_or_invalid() {
-    let builtin: RelayUrl = OPENIDEA_RELAY.parse().unwrap();
-    assert_eq!(configured_relays(""), vec![builtin.clone()]);
-    assert_eq!(configured_relays("  , not-a-url "), vec![builtin]);
+fn an_empty_or_invalid_setting_configures_no_relay() {
+    assert!(configured_relays("").is_empty());
+    assert!(configured_relays("  , not-a-url ").is_empty());
     let custom = configured_relays("https://relay.example.net");
     assert_eq!(custom, vec!["https://relay.example.net".parse::<RelayUrl>().unwrap()]);
 }

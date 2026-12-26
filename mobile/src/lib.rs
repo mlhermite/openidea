@@ -195,8 +195,7 @@ struct Phone {
     legacy_desktop_file: PathBuf,
     desktops_file: PathBuf,
     hosts_file: PathBuf,
-    /// Relay URLs pairing tries, as a JSON array of strings (`relays.json`); for a
-    /// self-hosted relay, to cut latency or when the built-in one is unreachable.
+    /// Relay URLs pairing tries, as a JSON array of strings (`relays.json`); none without it.
     relays_file: PathBuf,
     endpoint: tokio::sync::Mutex<Option<CachedEndpoint>>,
     next_endpoint: AtomicU64,
@@ -264,7 +263,7 @@ impl Phone {
     }
 
     /// The relay URLs the user configured, parsed; invalid ones are skipped. With no
-    /// `relays.json` (or nothing usable in it), pairs through the built-in relay.
+    /// `relays.json` (or nothing usable in it), pairs without a relay.
     fn relays(&self) -> Vec<iroh::RelayUrl> {
         let urls: Vec<String> =
             std::fs::read(&self.relays_file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
@@ -1199,8 +1198,8 @@ mod tests {
     fn the_configured_relays_are_parsed_and_invalid_ones_skipped() {
         let dir = tempfile::tempdir().unwrap();
         let phone = Phone::new(dir.path());
-        // Without relays.json, pairing falls back to the built-in relay.
-        assert_eq!(phone.relays(), vec![ide_pair::OPENIDEA_RELAY.parse().unwrap()]);
+        // Without relays.json there is no relay.
+        assert!(phone.relays().is_empty());
         std::fs::write(&phone.relays_file, r#"["https://relay.example.net", "not-a-url"]"#).unwrap();
         let relays = phone.relays();
         assert_eq!(relays.len(), 1);

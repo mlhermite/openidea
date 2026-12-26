@@ -1,7 +1,8 @@
 /**
  * A GitHub body: Markdown (`body` of descriptions, comments, reviews) or GitHub's HTML
  * (`dismissalMessageHTML`), rendered by the editor's Markdown pipeline (marked + DOMPurify,
- * which also sanitizes HTML). Web links open in the browser.
+ * which also sanitizes HTML). Remote images are left out: loading one tells its
+ * host who reads the comment, and when. Web links open in the browser.
  */
 import clsx from "clsx";
 import { useMarkupHtml } from "@/editor/lsp/markdown";
@@ -18,7 +19,7 @@ export interface MarkdownProps {
 }
 
 export function Markdown({ text, emptyText, className }: MarkdownProps) {
-  const html = useMarkupHtml({ kind: "markdown", value: text }, false);
+  const html = useMarkupHtml({ kind: "markdown", value: text });
   if (!text.trim())
     return emptyText ? (
       <div className={clsx(styles.markdownEmpty, className)}>

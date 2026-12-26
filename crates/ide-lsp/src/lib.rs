@@ -36,6 +36,7 @@ mod loading;
 mod maven_placeholder;
 mod message_requests;
 mod notebook;
+mod offline;
 mod phoxite;
 mod plugin_requests;
 mod pull;
@@ -6992,6 +6993,7 @@ impl LspManager {
         if cfg.name == xml_catalog::SERVER {
             xml_catalog::configure_lemminx_catalogs(&mut cfg);
         }
+        offline::configure(&mut cfg);
         cfg
     }
 

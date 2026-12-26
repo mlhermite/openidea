@@ -33,13 +33,12 @@ target/
 test-results/
 playwright-report/
 
-# Local AI agent files. Shared skills live in .agents/skills; .claude/skills links to them.
+# Local AI agent files. The fork's own skill is shared.
 CLAUDE.local.md
 .claude/*
 !.claude/skills/
 .claude/skills/*
-!.claude/skills/pr
-!.claude/skills/verify
+!.claude/skills/update-ide
 
 # Local reference screenshots
 pycharm-screenshots/

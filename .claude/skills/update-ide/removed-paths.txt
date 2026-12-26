@@ -1,0 +1,35 @@
+# Upstream paths this fork never contains. One git pathspec per line, from the repository root.
+# sync.py strips them from every upstream version before anything is written to disk, so text
+# upstream addresses to AI agents never reaches this folder. A later commit may add our own file
+# at one of these paths (CLAUDE.md, .claude/).
+
+# Agent instructions, at any depth
+:(glob)**/CLAUDE.md
+:(glob)**/CLAUDE.local.md
+:(glob)**/AGENTS.md
+:(glob)**/GEMINI.md
+:(glob)**/.mcp.json
+:(glob)**/.claude/**
+:(glob)**/.agents/**
+:(glob)**/.codex/**
+:(glob)**/.cursor/**
+:(glob)**/.cursorrules
+:(glob)**/.gemini/**
+:(glob)**/.windsurf/**
+
+# GitHub configuration, translated READMEs and contributor docs
+.github
+.git-blame-ignore-revs
+CONTRIBUTING.md
+THIRD_PARTY_LICENSES.md
+:(glob)README.*.md
+
+# Reads the login files of AI tools and sends their tokens to usage endpoints
+crates/ide-agent/src/quota/account.rs
+crates/ide-agent/src/quota/parse.rs
+crates/ide-agent/src/quota/tests.rs
+
+# Unauthenticated debug port that runs scripts in the IDE window
+vendor/tauri-plugin-mcp-bridge
+src-tauri/capabilities/e2e.json
+scripts/dev-status.ts

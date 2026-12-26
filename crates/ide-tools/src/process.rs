@@ -317,10 +317,6 @@ fn valid_github_token(value: String) -> Option<String> {
         .then(|| value.to_owned())
 }
 
-fn environment_github_token(read: impl Fn(&str) -> Option<String>) -> Option<String> {
-    ["GITHUB_TOKEN", "GH_TOKEN"].into_iter().find_map(|key| read(key).and_then(valid_github_token))
-}
-
 /// Ask gh for the active github.com account on each request, so switching or
 /// logging out takes effect without persisting a second copy of the credential.
 fn read_gh_token(gh: &Path, cancel: &CancellationToken, timeout: Duration) -> IdeResult<Option<String>> {
@@ -639,14 +635,13 @@ impl Http {
     pub fn new(search_path: &std::ffi::OsStr) -> IdeResult<Self> {
         let curl = which::which_in("curl", Some(search_path), ".")
             .map_err(|_| IdeError::unavailable("`curl` is required to download tools"))?;
-        let gh = which::which_in("gh", Some(search_path), ".").ok();
-        let explicit_github_token = environment_github_token(|key| std::env::var(key).ok());
         let revoke_best_effort = cfg!(windows) && revoke_best_effort(&curl);
         let retry = retry_reports_failures(&curl);
         Ok(Self {
             curl,
-            gh,
-            explicit_github_token,
+            // This fork downloads anonymously: the user's GitHub login is never sent.
+            gh: None,
+            explicit_github_token: None,
             https_only: true,
             follow_redirects: true,
             revoke_best_effort,
@@ -696,17 +691,6 @@ impl Http {
     pub fn compressed(mut self) -> Self {
         self.compressed = true;
         self
-    }
-
-    /// Looks up `gh` on `search_path` (e.g. a path that includes IDE-managed tools).
-    pub(crate) fn with_gh_from(mut self, search_path: &std::ffi::OsStr) -> Self {
-        self.gh = which::which_in("gh", Some(search_path), ".").ok();
-        self
-    }
-
-    #[cfg(all(test, unix))]
-    pub(crate) fn gh_path(&self) -> Option<&Path> {
-        self.gh.as_deref()
     }
 
     /// Skips `GITHUB_TOKEN` / `GH_TOKEN` / `gh auth token` (e.g. retrying a public GitHub endpoint after HTTP 401).
@@ -1618,13 +1602,7 @@ mod github_auth_tests {
     use super::*;
 
     #[test]
-    fn explicit_tokens_keep_precedence_and_reject_header_injection() {
-        let read = |key: &str| Some(if key == "GITHUB_TOKEN" { "first" } else { "second" }.to_owned());
-        assert_eq!(environment_github_token(read).as_deref(), Some("first"));
-        assert_eq!(
-            environment_github_token(|key| Some(if key == "GITHUB_TOKEN" { "" } else { "second" }.into())).as_deref(),
-            Some("second")
-        );
+    fn tokens_reject_header_injection() {
         for bad in ["", "two words", "token\r\nX-Injected: yes", "token\0"] {
             assert!(valid_github_token(bad.into()).is_none());
         }
@@ -1881,26 +1859,6 @@ mod github_auth_tests {
             assert_eq!(f.http.get_text(API, &cancel).unwrap_err().kind, ErrorKind::Cancelled);
             thread.join().unwrap();
             assert!(!f.path("curl-args").exists());
-        }
-
-        #[test]
-        #[ignore = "requires an active gh github.com login and network access"]
-        fn live_github_release_uses_authenticated_quota() {
-            let http = Http::new(&std::env::var_os("PATH").unwrap()).unwrap();
-            assert!(http.gh.is_some());
-            let cancel = CancellationToken::new();
-            let body = http.get_text_limited("https://api.github.com/rate_limit", Some(64 * 1024), &cancel).unwrap();
-            let response: serde_json::Value = serde_json::from_str(&body).unwrap();
-            assert!(response["resources"]["core"]["limit"].as_u64().unwrap() > 60);
-            let body = http
-                .get_text_limited(
-                    "https://api.github.com/repos/redhat-developer/vscode-xml/releases/latest",
-                    Some(1024 * 1024),
-                    &cancel,
-                )
-                .unwrap();
-            let response: serde_json::Value = serde_json::from_str(&body).unwrap();
-            assert!(response["tag_name"].is_string());
         }
     }
 }

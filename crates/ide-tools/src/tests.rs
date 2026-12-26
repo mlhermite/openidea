@@ -1997,7 +1997,7 @@ fn a_mirror_never_installs_what_it_alone_vouches_for() {
 
 #[cfg(unix)]
 #[test]
-fn managed_gh_is_detected_on_tools_bin_dirs_and_available_to_http() {
+fn managed_gh_is_detected_on_tools_bin_dirs() {
     let env = Env::new();
     env.script(&env.sys, "curl", "exit 0");
     let app_data = env.root.parent().unwrap();
@@ -2014,9 +2014,6 @@ fn managed_gh_is_detected_on_tools_bin_dirs_and_available_to_http() {
     assert_eq!(installed.status, ToolStatus::Installed);
     assert_eq!(installed.version.as_deref(), Some("2.106.0"));
     assert!(installed.can_uninstall);
-
-    let http = env.tools().http().unwrap();
-    assert_eq!(http.gh_path(), Some(gh_bin.join("gh").as_path()));
 }
 
 #[test]

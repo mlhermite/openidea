@@ -721,7 +721,7 @@ impl Tools {
     }
 
     pub(crate) fn http(&self) -> IdeResult<Http> {
-        Ok(Http::new(&self.system_path)?.https_only().with_gh_from(&self.child_path))
+        Ok(Http::new(&self.system_path)?.https_only())
     }
 
     /// [`Tools::command`] in the project directory.

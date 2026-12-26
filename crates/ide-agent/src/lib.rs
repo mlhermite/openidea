@@ -718,7 +718,6 @@ impl Shared {
                     .request::<_, Value>("_openidea/usage_limits", json!({"sessionId":live.session}), None)
                     .await
                     .ok(),
-                source => source.read(scope?.1).await,
             }
         };
         let update = tokio::time::timeout(Duration::from_secs(20), request)
@@ -11313,7 +11312,7 @@ impl Task {
         let sign_in_message = login_spec.sign_in_message(&init.auth_methods);
         let can_load = init.load_session();
         let (mut capabilities, embedded) = capabilities_of(&init);
-        let quota = quota::Source::for_session(login_spec, remote.is_some()).map(Arc::new);
+        let quota = quota::Source::for_session(&login_spec).map(Arc::new);
         capabilities.usage_limits = quota.is_some();
         let (mcp_overrides, project_root) = {
             let s = self.state.lock();

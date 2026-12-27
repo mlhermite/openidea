@@ -95,6 +95,12 @@ def main():
           re.search(r"enum NewTaskApprovals \{[^}]*#\[default\]\s*Ask,", text("crates/ide-core/src/settings.rs")) is not None
           and "new_task_approvals: NewTaskApprovals::Ask," in text("crates/ide-core/src/settings.rs"))
 
+    for package, entry in json.loads(text(".claude/skills/update-ide/reviewed-tools.json")).items():
+        if "pinned-in" in entry:
+            loose = matches(rf'"([^"]* )?{package}(@latest)?"', "crates/ide-tools/src/registry.rs", "languages", fixed=False)
+            pinned, detail = has(entry["pinned-in"], f'"{package}@{entry["version"]}"')
+            check(f"{package} is installed at the reviewed version", pinned and not loose, detail + " " + loose[:300])
+
     docs = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clean_docs.py"),
                            "--check"], text=True, capture_output=True)
     check("the docs have no links to the original project", docs.returncode == 0, docs.stdout[:600] + docs.stderr[-300:])

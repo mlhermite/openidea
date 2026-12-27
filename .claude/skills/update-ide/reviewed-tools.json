@@ -1,0 +1,20 @@
+{
+  "@vtsls/language-server": {
+    "version": "0.3.0",
+    "integrity": "sha512-EYTkCHNGz3MFSP7z0DZ5+WBQY5CWEH7bCUu53EaDloBTjghoi2vfZqSrS0+7WsRG03MhBhjGG9ifNee/2kixvQ==",
+    "reviewed": "2026-12-27",
+    "source": "https://github.com/yioneko/vtsls",
+    "commit": "53e86731a40885ad786addbf0cc949f3a70c444f",
+    "pinned-in": "crates/ide-tools/src/registry.rs"
+  },
+  "@vtsls/language-service": {
+    "version": "0.3.0",
+    "integrity": "sha512-u2Z5oY64953CvG1SdI6Zimlbnaqj7OT/sj9zcw/gr/f6pl3e0ryh8lsa376MeC9T/SW7q+Aw0YMyUZIIIZOyng==",
+    "reviewed": "2026-12-27"
+  },
+  "@vtsls/vscode-fuzzy": {
+    "version": "0.1.0",
+    "integrity": "sha512-jpJ6pFyi152BZ65j1D7otCf1YA9xaMqXV6nn2MOF8BNx0mkwIp2lTj26xvGk/mvEtiVvsGN3vMiBNXMxcv6bIA==",
+    "reviewed": "2026-12-27"
+  }
+}

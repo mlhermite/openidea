@@ -2,10 +2,11 @@
 """Lists what a new upstream version adds that could send data out or do harm.
 
 It compares the prepared base (sync.py prepare) with the one main is built on, straight from git:
-nothing of the new version has to be on disk. It reads and never runs upstream code. The only
-request it makes sends the names and versions of the public dependencies to api.osv.dev.
+nothing of the new version has to be on disk. It reads and never runs upstream code. Its only
+requests send the names and versions of public packages to api.osv.dev and registry.npmjs.org.
 
   audit.py [--no-osv] [OLD NEW]
+  audit.py --tools              only look for new versions of the tools in reviewed-tools.json
 
 ALERT   must be explained before the update goes on
 REVIEW  read the code: what triggers it, where does it connect, what does it send
@@ -233,7 +234,49 @@ def dependencies(report, old, new, use_osv):
         report.add("ALERT", "Known malicious packages could not be looked up", [str(error)])
 
 
+def reviewed_tools(report):
+    """The npm tools the IDE installs at a version we have read: is it still the same file, is there a newer one?"""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reviewed-tools.json"), encoding="utf8") as file:
+        tools = json.load(file)
+    changed, newer = [], []
+    try:
+        for package, entry in tools.items():
+            info = curl("https://registry.npmjs.org/" + package.replace("/", "%2F"))
+            published = info["versions"].get(entry["version"])
+            if published is None or published["dist"]["integrity"] != entry["integrity"]:
+                changed.append(f"{package} {entry['version']}: " + ("withdrawn" if published is None else "another file"))
+            latest = info["dist-tags"]["latest"]
+            if latest != entry["version"]:
+                dist = info["versions"][latest]["dist"]
+                built = "built from public source on CI" if dist.get("attestations") else "WITHOUT a provenance record"
+                scripts = [s for s in ("preinstall", "install", "postinstall") if s in info["versions"][latest].get("scripts", {})]
+                newer.append(f"{package} {entry['version']} -> {latest} ({info['time'][latest][:10]}, {built}"
+                             + (f", RUNS {', '.join(scripts)} WHEN INSTALLED" if scripts else "") + ")")
+        problems = known_problems({("npm", package, entry["version"]) for package, entry in tools.items()})
+    except (OSError, ValueError, KeyError) as error:
+        report.add("ALERT", "The reviewed tools could not be checked", [str(error)])
+        return
+    report.add("ALERT", "A reviewed tool is not the file we reviewed", changed, "Do not install it.")
+    report.add("REVIEW", "Newer version of a reviewed tool", newer,
+               "The IDE keeps installing the reviewed one. See 'Reviewed tools' in SKILL.md.")
+    listed = lambda malicious: [f"{i}: {', '.join(' '.join(p[1:]) for p in packages)}"  # noqa: E731
+                                for i, packages in problems.items() if i.startswith("MAL-") == malicious]
+    report.add("ALERT", "Reviewed tool reported as malicious", listed(True))
+    report.add("REVIEW", "Reviewed tool with a known vulnerability", listed(False))
+
+
+def finish(report):
+    if not report.lines:
+        print("Nothing to report.")
+    report.write(os.path.join(git("rev-parse", "--absolute-git-dir"), "update-ide-report.md"))
+    sys.exit(1 if report.alerts else 0)
+
+
 def main():
+    if "--tools" in sys.argv:
+        report = Report()
+        reviewed_tools(report)
+        finish(report)
     arguments = [a for a in sys.argv[1:] if not a.startswith("-")]
     if "-h" in sys.argv or "--help" in sys.argv or len(arguments) not in (0, 2):
         sys.exit(__doc__)
@@ -300,8 +343,8 @@ def main():
                "Does the server download or report by default? Turn that off in crates/ide-lsp/src/offline.rs.")
 
     dependencies(report, old, new, "--no-osv" not in sys.argv)
-    report.write(os.path.join(git("rev-parse", "--absolute-git-dir"), "update-ide-report.md"))
-    sys.exit(1 if report.alerts else 0)
+    reviewed_tools(report)
+    finish(report)
 
 
 if __name__ == "__main__":

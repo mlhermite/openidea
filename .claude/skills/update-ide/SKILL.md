@@ -20,7 +20,8 @@ of its files are written here.
 python3 -I $S/sync.py prepare          # or: prepare v0.1.64, prepare <commit>
 ```
 
-Stop if it says the fork is already up to date. If the working tree has changes, ask the user what
+If it says the fork is already up to date, run `python3 -I $S/audit.py --tools`, report what it says and
+stop. If the working tree has changes, ask the user what
 to do with them.
 
 ## 2. Audit
@@ -122,3 +123,31 @@ It verifies again, tags the old `main` as `backup/<date>-<commit>` and moves `ma
 - conflicts and how each was solved, and anything not verified. Always say that nothing was built.
 
 Then ask whether to push with `git push --force-with-lease origin main`.
+
+## Reviewed tools
+
+`reviewed-tools.json` lists npm tools the IDE installs at one version, because someone read that version:
+now vtsls, the TypeScript language server. The audit compares it with the npm registry.
+
+- **An ALERT** (another file under the same version, withdrawn, reported as malicious): tell the user not to
+  install it, and to remove it if it is installed.
+- **A newer version** is no reason to move. Tell the user what it is and ask whether to review it. Until
+  then the IDE keeps installing the reviewed one.
+
+To review a new vtsls version, without installing or running it outside a sandbox:
+
+1. Download the tarballs of `@vtsls/language-server`, `@vtsls/language-service` and `@vtsls/vscode-fuzzy`,
+   and check their integrity. The provenance record of each must name the public repository, and its commit
+   must be the release tag.
+2. Read the source between the old and new commit: `packages/`, every file in `packages/service/patches`,
+   the build scripts and `.github/workflows`. The `vscode` submodule must be a commit of `microsoft/vscode`
+   `main`.
+3. Rebuild it: the submodule's `extensions/typescript-language-features`, the patches, then esbuild with
+   the options of `scripts/build.js`. The result must be byte-identical to `dist/` in the package.
+4. In the published files, look for network, process and dynamic code use; check the dependencies for
+   install scripts, npm signatures and known problems.
+5. Check that `typescript.disableAutomaticTypeAcquisition` still exists: `crates/ide-lsp/src/offline.rs`
+   relies on it to keep TypeScript from running `npm install`.
+
+Then update `reviewed-tools.json`, the version in `crates/ide-tools/src/registry.rs` and the install hints in
+`languages/*.toml` in one commit.

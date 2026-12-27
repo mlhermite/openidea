@@ -6,6 +6,7 @@ Reads the committed files; runs nothing of the project. Exit status 1 when a che
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.dont_write_bytecode = True
@@ -41,7 +42,8 @@ def main():
         sys.exit("The working tree has changes; this checks the commit. Commit them first.")
     ours = ":(exclude).claude/skills/update-ide"
 
-    added = set(git("diff", "--name-only", "--diff-filter=A", base_of("HEAD"), "HEAD").split("\n"))
+    # README.md and the like: there is a version of our own.
+    added = set(git("diff", "--name-only", "--diff-filter=AM", base_of("HEAD"), "HEAD").split("\n"))
     # ls-files knows the pathspecs' globs; the index is HEAD here.
     back = set(git("ls-files", "--", *removed_pathspecs()).split("\n")) - added - {""}
     check("removed files stay removed", not back, ", ".join(sorted(back)[:10]))
@@ -92,6 +94,10 @@ def main():
     check("new agent tasks ask for approval",
           re.search(r"enum NewTaskApprovals \{[^}]*#\[default\]\s*Ask,", text("crates/ide-core/src/settings.rs")) is not None
           and "new_task_approvals: NewTaskApprovals::Ask," in text("crates/ide-core/src/settings.rs"))
+
+    docs = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clean_docs.py"),
+                           "--check"], text=True, capture_output=True)
+    check("the docs have no links to the original project", docs.returncode == 0, docs.stdout[:600] + docs.stderr[-300:])
 
     print(f"\n{len(failures)} failed" if failures else "\nAll removals hold.")
     sys.exit(1 if failures else 0)

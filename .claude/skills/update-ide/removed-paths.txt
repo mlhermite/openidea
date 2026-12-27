@@ -17,12 +17,16 @@
 :(glob)**/.gemini/**
 :(glob)**/.windsurf/**
 
-# GitHub configuration, translated READMEs and contributor docs
+# GitHub configuration, contributor docs, and documents the fork has its own version of
+README.md
+SECURITY.md
 .github
 .git-blame-ignore-revs
 CONTRIBUTING.md
 THIRD_PARTY_LICENSES.md
 :(glob)README.*.md
+docs/images/hualong.png
+docs/images/hualong-dark.png
 
 # Reads the login files of AI tools and sends their tokens to usage endpoints
 crates/ide-agent/src/quota/account.rs

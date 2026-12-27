@@ -64,13 +64,18 @@ python3 -I $S/sync.py apply
 ```
 
 It creates `update/<date>-<commit>` from the new version without the files in `removed-paths.txt` and
-cherry-picks every commit of ours, oldest first. On a conflict:
+cherry-picks every commit of ours, oldest first. It then regenerates two commits: the pruned `Cargo.lock`
+and the docs without links to the original project. If `clean_docs.py` reports a link that is left, add a
+rule for it there, commit that and run `sync.py generate`. Read the diff of a new rule: it must only
+remove what it is meant to.
+
+On a conflict:
 
 1. Read our commit's message (`git show CHERRY_PICK_HEAD`): it says what must be true afterwards.
 2. Take upstream's new code and make that true in it. Never solve a conflict by dropping our side. If
    upstream moved the code, move the change with it. Look for other places that now need it.
-3. `git add` the files, `GIT_EDITOR=true git cherry-pick --continue`, and when all commits are
-   applied, `python3 -I $S/sync.py lock`.
+3. `git add` the files, then `python3 -I $S/sync.py continue`. It applies the remaining commits and
+   regenerates the two at the end.
 
 If upstream itself removed what a commit guards against, say so and drop the commit only with the
 user's agreement.
@@ -82,7 +87,7 @@ One commit per concern on the update branch, following "How the fork is laid out
 - cut it at the point everything passes through;
 - a whole unwanted file, or agent instructions under a new name, goes in `removed-paths.txt`. The
   list applies from the next `prepare`, so also `git rm` the file now;
-- a removed dependency goes in `REMOVED_CRATES` in `sync.py`; then run `sync.py lock`;
+- a removed dependency goes in `REMOVED_CRATES` in `sync.py`; then run `sync.py generate`;
 - add a check to `verify.py`, and update the table in `CLAUDE.md`.
 
 ## 5. Verify

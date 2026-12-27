@@ -4,7 +4,9 @@
   sync.py prepare [REF]  Fetch upstream (branch main, or the tag or commit REF) and build the new
                          base: that version minus removed-paths.txt. Nothing is written to disk.
   sync.py apply          Create an update branch on the new base and reapply our commits.
-  sync.py lock           Regenerate the pruned Cargo.lock (apply does it unless a commit conflicts).
+  sync.py continue       Go on after you solved a conflict and ran `git add` on its files.
+  sync.py generate       Regenerate the pruned Cargo.lock and the docs without links to the original
+                         project (apply does it unless a commit conflicts).
   sync.py finish         Run verify.py, keep the old main as a backup tag, move main.
   sync.py abort          Drop the update and go back to main.
 """
@@ -110,7 +112,13 @@ def our_commits():
             sys.exit(f"{commit[:10]} is a merge. Our history on top of the removal commit must be linear.")
         if GENERATED not in message_of(commit):
             commits.append(commit)
-    return commits
+
+    def only_this_skill(commit):
+        changed = git("show", "--no-renames", "--diff-filter=AM", "--name-only", "--format=", commit).split()
+        return all(path == ".gitignore" or path.startswith(".claude/") for path in changed)
+
+    # This skill first: it has to be on disk when a later commit conflicts.
+    return sorted(commits, key=lambda commit: not only_this_skill(commit))
 
 
 def apply():
@@ -118,28 +126,63 @@ def apply():
     if run("rev-parse", "--verify", "-q", NEW_BASE, check=False).returncode:
         sys.exit("No new base. Run sync.py prepare first.")
     commits = our_commits()
+    # Read now: until our commit that adds them is applied, the files of this skill are not on disk.
+    replaced = removed_pathspecs()
     # Remembers how a conflict was solved and solves it the same way next time.
     git("config", "rerere.enabled", "true")
     branch = f"update/{date.today():%Y%m%d}-{upstream_of(NEW_BASE)[:8]}"
     git("switch", "-q", "-c", branch, NEW_BASE)
     print(f"{branch}: reapplying {len(commits)} commits")
-    result = run("cherry-pick", "--empty=drop", *commits, check=False)
+    finish_picking(run("cherry-pick", "--empty=drop", *commits, check=False), replaced)
+
+
+def go_on():
+    conflicts = git("diff", "--name-only", "--diff-filter=U")
+    if conflicts:
+        sys.exit("Still in conflict (solve, then `git add`):\n" + conflicts)
+    finish_picking(continue_picking(), removed_pathspecs())
+
+
+def continue_picking():
+    return run("cherry-pick", "--continue", check=False, env={**os.environ, "GIT_EDITOR": "true"})
+
+
+def finish_picking(result, replaced):
+    while result.returncode and keep_our_files(replaced):
+        result = continue_picking()
     if result.returncode:
         print(result.stdout + result.stderr)
         print("In conflict:\n" + git("diff", "--name-only", "--diff-filter=U"))
-        sys.exit("Solve it keeping the commit's purpose, `git add` the files, then run\n"
-                 "  GIT_EDITOR=true git cherry-pick --continue\nand, once all are applied, sync.py lock")
-    lock()
+        sys.exit("Solve it keeping the commit's purpose, `git add` the files, then run sync.py continue")
+    generate()
 
 
-def lock():
+def keep_our_files(pathspecs):
+    """Takes our version of the files in conflict that upstream's version is never used of (README.md).
+
+    False when another file is in conflict too, or none is."""
+    conflicts = set(filter(None, git("diff", "--name-only", "--diff-filter=U").split("\n")))
+    ours = set(git("ls-files", "--", *pathspecs).split("\n"))
+    if not conflicts or conflicts - ours:
+        return False
+    for path in conflicts:
+        git("checkout", "--theirs", "--", path)
+        git("add", "--", path)
+    return True
+
+
+def generate():
     require_clean()
-    subprocess.run([sys.executable, "-I", os.path.join(HERE, "prune_lock.py"), *REMOVED_CRATES],
-                   check=True, cwd=git("rev-parse", "--show-toplevel"))
-    if git("status", "--porcelain", "--", "Cargo.lock"):
-        git("add", "Cargo.lock")
-        git("commit", "-q", "-F", "-", input="Prune Cargo.lock for the removed crates\n\n"
-            f"Regenerated on every update; never reapplied.\n\n{GENERATED}\n{CO_AUTHOR}\n")
+    root = git("rev-parse", "--show-toplevel")
+    for script, arguments, title in [
+            ("prune_lock.py", REMOVED_CRATES, "Prune Cargo.lock for the removed crates"),
+            ("clean_docs.py", [], "Remove links to the original project from the docs")]:
+        if subprocess.run([sys.executable, "-I", os.path.join(HERE, script), *arguments], cwd=root).returncode:
+            git("checkout", "--", ".")
+            sys.exit(f"{script} failed. Fix it on this branch, commit that, then run sync.py generate again.")
+        if git("status", "--porcelain"):
+            git("commit", "-q", "-a", "-F", "-", input=f"{title}\n\nRegenerated by {script} on every update; "
+                f"never reapplied.\n\n{GENERATED}\n{CO_AUTHOR}\n")
     print("Commits on the new base:\n" + git("log", "--oneline", f"{base_of('HEAD')}..HEAD"))
 
 
@@ -172,7 +215,7 @@ def abort():
 
 
 if __name__ == "__main__":
-    commands = {"prepare": prepare, "apply": apply, "lock": lock, "finish": finish, "abort": abort}
+    commands = {"prepare": prepare, "apply": apply, "continue": go_on, "generate": generate, "finish": finish, "abort": abort}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]](*sys.argv[2:])

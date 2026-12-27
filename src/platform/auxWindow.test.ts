@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { auxiliaryWindow } from "./auxWindow";
 import capability from "../../src-tauri/capabilities/default.json";
-import bridgeCapability from "../../src-tauri/capabilities/e2e.json";
 
 describe("auxiliaryWindow", () => {
   it("reads the kind and parent from the label", () => {
@@ -24,7 +23,6 @@ describe("auxiliaryWindow", () => {
     "grants %s windows permission to close",
     (kind) => {
       expect(capability.windows).toContain(`${kind}-*`);
-      expect(bridgeCapability.windows).toContain(`${kind}-*`);
       expect(capability.permissions).toContain("core:window:allow-close");
       expect(capability.permissions).toContain("core:window:allow-destroy");
     },

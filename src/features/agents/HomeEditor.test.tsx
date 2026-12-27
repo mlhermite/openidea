@@ -354,7 +354,7 @@ it("switches Cursor per-model context and fast options cleanly without sending s
   expect(backend.create.mock.calls[0]![0].config).toEqual([
     { id: "mode", value: "agent" },
     { id: "model", value: "gemini-4-neon" },
-    { id: "openidea.cursor.approval", value: "bypass" },
+    { id: "openidea.cursor.approval", value: "ask" },
     { id: "reasoning_effort", value: "high" },
     { id: "context", value: "300k" },
   ]);

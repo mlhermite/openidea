@@ -16114,29 +16114,11 @@ async fn refresh_usage_limits_uses_the_current_connection_without_a_prompt() {
 }
 
 #[cfg(unix)]
+/// This fork asks no external agent's CLI or vendor for usage limits, and reads no login for it.
 #[tokio::test(flavor = "multi_thread")]
-async fn external_usage_limits_are_only_read_on_demand_for_the_sessions_model() {
-    use std::{fs, os::unix::fs::PermissionsExt};
+async fn external_agents_have_no_usage_limits() {
     let tmp = tempfile::tempdir().unwrap();
-    let cli = tmp.path().join("fake hermes");
-    fs::write(
-        &cli,
-        r#"#!/bin/sh
-test "$*" = "usage --json --provider openrouter" && test "$PWD" -ef "$HOME" || exit 1
-echo '{"plan":"pro","windows":[{"label":"5h","used_percent":25}],"account":"private"}'
-"#,
-    )
-    .unwrap();
-    fs::set_permissions(&cli, fs::Permissions::from_mode(0o700)).unwrap();
-    let agent = Arc::new(FakeAgent::default());
-    let mgr = manager(tmp.path(), agent.clone());
-    mgr.set_builtin_command("hermes", Some(cli.display().to_string())).unwrap();
-    mgr.set_builtin_env("hermes", [("HOME".into(), tmp.path().display().to_string())].into()).unwrap();
-    mgr.reload_providers();
-    assert_eq!(mgr.shared.spec("hermes").unwrap().command, cli.display().to_string());
-    let events = Arc::new(Mutex::new(Vec::new()));
-    let sink = events.clone();
-    mgr.subscribe_as("", Arc::new(move |e| sink.lock().push(e)));
+    let mgr = manager(tmp.path(), Arc::new(FakeAgent::default()));
     let t = mgr
         .create(NewAgentTask {
             prompt: text("check"),
@@ -16149,22 +16131,9 @@ echo '{"plan":"pro","windows":[{"label":"5h","used_percent":25}],"account":"priv
         .unwrap();
     let handle = mgr.task(&t.id).unwrap();
     handle.ensure_session(handle.shared.shutdown_epoch()).await.unwrap();
-    let selected = "openrouter:anthropic/test";
-    assert!(handle.state.lock().task.capabilities.usage_limits);
-    handle.state.lock().task.model = Some(selected.into());
+    assert!(!handle.state.lock().task.capabilities.usage_limits);
+    assert!(mgr.refresh_usage_limits(&t.id).await.is_err());
     assert!(mgr.usage_limits("hermes").is_empty());
-    mgr.refresh_usage_limits(&t.id).await.unwrap();
-    assert!(events.lock().iter().any(|e| matches!(e,
-        AgentEvent::Limits{provider,task:Some(id),model:Some(model),limits,plan:Some(plan)}
-        if provider=="hermes" && id==&t.id && model==selected && plan=="pro" && limits[0].used_percent==25.
-    )));
-    assert!(mgr.usage_limits("hermes").is_empty(), "a model-scoped report stays out of the provider's limits");
-    events.lock().clear();
-    mgr.clear_usage_limits("hermes");
-    assert!(events.lock().iter().any(|e| matches!(e,
-        AgentEvent::Limits{provider,task:None,limits,..} if provider=="hermes" && limits.is_empty()
-    )));
-    assert!(!agent.calls.lock().iter().any(|c| c == "session/prompt"));
     mgr.shutdown();
 }
 

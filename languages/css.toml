@@ -55,7 +55,7 @@ command = "vtsls"
 args = ["--stdio"]
 root-markers = ["tsconfig.json#cmkOptions.enabled"]
 require-root-marker = true
-install-hint = "npm i -g @vtsls/language-server"
+install-hint = "npm i -g @vtsls/language-server@0.3.0"
 
 # Rename renames the symbol everywhere: no `import { a as b }` alias in the file renamed from.
 [language-servers.initialization-options.typescript.preferences]

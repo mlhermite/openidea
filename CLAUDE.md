@@ -56,6 +56,12 @@ agents, running JUnit tests or coverage (a helper jar from Maven Central), .NET 
 Code off (Microsoft and NuGet symbols). Programs the IDE starts (language servers, agents, npm, Gradle, Maven, Cargo) make their own
 connections; only a firewall sees those.
 
+## Tools installed at a reviewed version
+
+The IDE installs vtsls (TypeScript) at the version recorded in
+`.claude/skills/update-ide/reviewed-tools.json`, not the newest. Do not raise it without the review
+described under "Reviewed tools" in the `update-ide` skill. All other tools install their newest version.
+
 ## Code map
 
 - `src-tauri/`: the desktop shell: windows, menus, Tauri commands. `mobile/` is the phone app.

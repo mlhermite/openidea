@@ -328,7 +328,8 @@ pub static TOOLS: &[ToolSpec] = &[
         display: "vtsls (TypeScript)",
         kind: LanguageServer,
         commands: &["vtsls"],
-        method: Method::Npm { packages: &["@vtsls/language-server"] },
+        // The version this fork has reviewed (.claude/skills/update-ide/reviewed-tools.json).
+        method: Method::Npm { packages: &["@vtsls/language-server@0.3.0"] },
         fallback: None,
         version: V,
         homepage: "https://github.com/yioneko/vtsls",

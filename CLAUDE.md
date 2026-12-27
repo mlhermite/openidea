@@ -90,6 +90,7 @@ connections; only a firewall sees those.
 | Install frontend packages     | `pnpm install`                                      |
 | Frontend tests / types / lint | `pnpm test` / `pnpm typecheck` / `pnpm lint`        |
 | Rust tests                    | `cargo test -p <crate>` or `cargo test --workspace` |
-| Release app                   | `pnpm tauri build`                                  |
+| Release app                   | `pnpm tauri build --bundles app`                    |
 
-Tool versions are in `mise.toml`.
+Tool versions are in `mise.toml`; Rust older than 1.97 does not compile the dependencies. The app is
+written to `target/release/bundle/macos/`.

@@ -1,26 +1,28 @@
 # Security policy
 
+This is a personal fork. It publishes no builds, and nobody promises a response time or a fix.
+
 ## Reporting a vulnerability
 
-Please do not report security problems in public issues, pull requests or discussions.
+Do not put the details in a public issue, pull request or discussion. Contact the owner of this repository through
+their GitHub profile and agree on a private way to share:
 
-Report them privately through GitHub:
-[Report a vulnerability](https://github.com/l0ng-ai/openidea/security/advisories/new)
-(repository **Security** tab → **Report a vulnerability**). Only the maintainers can see
-the report.
+- the commit you built, your platform, and whether remote development (`openidea-server`) or plugins are involved;
+- steps to reproduce the problem, or a proof of concept;
+- what an attacker gains.
 
-Include what you can of:
-
-- the affected version, platform, and whether remote development (`openidea-server`)
-  or plugins are involved;
-- steps to reproduce, or a proof of concept;
-- the impact you expect, and any fix you suggest.
-
-We will acknowledge the report, keep you updated in the advisory, and agree on a
-disclosure date with you. Fixes are released as a new version, and the advisory is
-published once users can update.
+Problems in what this fork changed are fixed here. That includes any network connection the user did not ask for, which
+counts as a security problem in this fork. Problems that also exist in the original project have to be fixed there.
 
 ## Supported versions
 
-Security fixes go into the latest release. Please check that the problem still occurs
-there before reporting.
+Only the latest commit on `main`. The original project is not trusted: each new version of it is inspected before it is
+merged, but an inspection can miss things.
+
+## Known limits
+
+- Programs the IDE starts, such as language servers, build tools and AI agents, make their own network connections.
+- Previewing an HTML file runs its scripts. They can read the other files of that project and send them out, even in
+  Restricted Mode. Do not preview pages of a project you do not trust.
+- A paired phone or computer gets full access: files, terminal and network.
+- `openidea-server --web` trusts the project it opens.

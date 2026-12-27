@@ -5,96 +5,93 @@
   </picture>
 </p>
 
-<p align="center">
-  The IDE you know, rebuilt in Rust.
-</p>
+A personal fork of OpenIDEA, the desktop IDE that works like IntelliJ IDEA and is written in Rust. This version is built
+to make no network connection you did not ask for.
 
-<p align="center">
-  English · <a href="README.zh-CN.md">简体中文</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.az.md">Azərbaycanca</a> · <a href="README.ru.md">Русский</a> · <a href="README.ja.md">日本語</a> · <a href="README.ar.md">العربية</a>
-</p>
+It has what the original has: an editor with code insight for 60+ languages, a debugger, Git, a terminal, database and
+HTTP clients, remote development and coding agents.
 
-<p align="center">
-  <a href="https://github.com/l0ng-ai/openidea/releases/latest"><b>Download</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://openidea.sh">Website</a>
-  &nbsp;·&nbsp;
-  <a href="https://openidea.sh/en/introduction">Docs</a>
-  &nbsp;·&nbsp;
-  <a href="#benchmark">Benchmark</a>
-  &nbsp;·&nbsp;
-  <a href="#plugins">Plugins</a>
-  &nbsp;·&nbsp;
-  <a href="#community">Community</a>
-</p>
+> [!NOTE]
+> This fork publishes no builds and offers no support. You compile it yourself. It is not affiliated with the
+> original project or with JetBrains.
 
-https://github.com/user-attachments/assets/234dd54c-1255-4b3a-b35c-533d78d737c0
+## What is different
 
-OpenIDEA brings the IntelliJ IDEA way of working — its keymap, its tool windows,
-its search-everything habits — to a native app with a Rust core.
+**Removed**
 
-Editor, code insight, debugger, Git, terminal, database and HTTP clients,
-for 60+ languages. Builds for macOS, Windows and Linux.
+- Update checks and every other background lookup: plugin index, tool and dependency versions, GitHub polling.
+- The built-in pairing relay and public relay servers. Devices pair directly, or through a relay you configure.
+- Reading the login files of Claude, Codex, Cursor, Gemini and other AI tools to show their usage.
+- Sending your GitHub login along with tool downloads.
+- Downloads that language servers start by themselves: schemas, type packages, vulnerability data.
+- Remote images in GitHub comments.
+- The debug port that let any local program run commands through a development build.
 
-On macOS you can also install it with Homebrew:
+**Changed**
 
-```bash
-brew install --cask l0ng-ai/tap/openidea
+- Coding agents ask before they edit files or run commands. The original approves everything by default.
+
+**Still connects, when you ask for it**
+
+- Installing tools and plugins, package search, Git remotes, GitHub views, databases, HTTP requests, SSH, agents.
+- Programs the IDE starts, such as language servers, npm, Gradle or an AI agent, make their own connections. Use a
+  firewall if you need to control those.
+
+## Build
+
+You need [mise](https://mise.jdx.dev), which installs the right Node.js, pnpm and Rust versions, and the C toolchain of
+your system (Xcode on macOS).
+
+```sh
+mise install
+mise exec -- pnpm install
+mise exec -- pnpm tauri build --bundles app
 ```
 
-## Sponsors
+On macOS the app is written to `target/release/bundle/macos/OpenIDEA.app`. Sign it for your own computer, then open it:
 
-<table>
-  <tr>
-    <td width="180" align="center"><a href="https://openidea.hualong-ai.com/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/hualong-dark.png"><img src=".github/assets/hualong.png" alt="HuaLongAI" width="120"></picture></a></td>
-    <td>Thanks to <strong>HuaLongAI</strong> for sponsoring this project!<br>HuaLongAI is a stable, efficient API relay service for Codex, DeepSeek and Claude models, with 100% direct access to official sources, undiluted models and an average SLA above 99.2%. It offers transparent, token-level billing you can verify line by line, plus enterprise contracts and invoices. <a href="https://openidea.hualong-ai.com/">Sign up through OpenIDEA to get $2 in free credit.</a></td>
-  </tr>
-</table>
+```sh
+codesign --force --deep --sign - target/release/bundle/macos/OpenIDEA.app
+open target/release/bundle/macos/OpenIDEA.app
+```
 
-## Benchmark
+The build has been tested on macOS 27 with Apple silicon. The code also targets Windows and Linux, where this fork is
+untested; leave out `--bundles app` there. Expect about 9 GB of build files.
 
-Opening [freqtrade](https://github.com/freqtrade/freqtrade) (Python, ~770 files)
-with warm caches, median of 5 runs:
+Building runs code from about 1,800 third-party packages. To limit what they can reach, download the dependencies
+first (`pnpm install --ignore-scripts`, `cargo fetch --locked`) and compile without network access.
 
-|                             | OpenIDEA          | IntelliJ IDEA 2026.2.3 |
-| --------------------------- | ----------------- | ---------------------- |
-| Window with the project     | **0.9 s**         | 3.1 s                  |
-| Ready (CPU settled)         | **1.1 s**         | 13.2 s                 |
-| Memory (USS, all processes) | **169 MB**        | 2011 MB                |
-| CPU time until ready        | **2.4 s**         | 47.9 s                 |
-| Idle CPU                    | **4 %** of a core | 7 % of a core          |
-| Quit                        | **0.3 s**         | 5.9 s                  |
+## Develop
 
-A release build of OpenIDEA from `main` and IDEA with default settings and plugins, on
-Windows 11, 32-core AMD, 62 GB RAM.
-IDEA analyses Python more deeply, so "ready" doesn't mean the same work on
-both sides. Both are measured from the outside, the same way: see
-[`perf/compare`](perf/compare) to run it on your machine and projects.
+| Task                       | Command                                              |
+| -------------------------- | ---------------------------------------------------- |
+| Run a development build    | `pnpm tauri dev`                                     |
+| Frontend tests             | `pnpm test`                                          |
+| Rust tests                 | `cargo test -p <crate>`                              |
+| Types, lint and formatting | `pnpm typecheck` · `pnpm lint` · `pnpm format:check` |
 
-## Plugins
+| Folder                      | Contents                                               |
+| --------------------------- | ------------------------------------------------------ |
+| `src/`                      | The interface: React and CodeMirror                    |
+| `src-tauri/`                | The desktop shell                                      |
+| `crates/`                   | The backend, one crate per area                        |
+| `languages/`, `generators/` | Supported languages and project templates              |
+| `plugins/`, `sdk/`, `wit/`  | Plugin guide, SDK and API                              |
+| `docs/`                     | The original project's manual; parts do not apply here |
 
-Plugins add actions, completion, quick fixes, tool windows, custom editors,
-themes, file icons and languages. They run as sandboxed WebAssembly components;
-themes, icon themes and languages need no code at all.
+`CLAUDE.md` explains how the fork is organised and where each connection was removed.
 
-Install them from Settings › Plugins, or start your own with
-`openidea-plugin new` — see [Writing OpenIDEA plugins](https://openidea.sh/en/plugins/overview).
-The plugin API is still a preview.
+## Update to a newer version
 
-## Community
+The fork is the original source at one commit, minus some files, plus a short list of commits. The `update-ide` skill
+for Claude Code moves it to a newer version: it inspects the new code for added network traffic and malware before
+writing it to disk, applies the fork's commits again and checks that every removal still holds.
 
-- [Discord](https://discord.gg/AsZqMgxZm) — questions, feedback and release news.
-- QQ group (ID `959996167`) — scan to join:
-
-  <img src=".github/assets/qq-group-qr.png" alt="OpenIDEA QQ group QR code" width="200">
-
-- WeChat group — scan to join:
-
-  <img src=".github/assets/wechat-group-9.png" alt="WeChat group QR code" width="200">
-
-- Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor docs](https://openidea.sh/en/contribute/setup).
+Do not use GitHub's "Sync fork" button. It brings back everything listed above.
 
 ## License
 
-[Apache 2.0](LICENSE). Bundled third-party assets are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+[Apache 2.0](LICENSE), like the original. Copyright 2026 OpenIDEA contributors; see [NOTICE](NOTICE) for the software
+and icons it includes. The changes made in this fork are the commits on top of the original source.
 
-<sub>Not affiliated with JetBrains. IntelliJ IDEA is a trademark of JetBrains s.r.o.</sub>
+IntelliJ IDEA is a trademark of JetBrains s.r.o.

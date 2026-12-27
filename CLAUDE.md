@@ -1,8 +1,7 @@
 # OpenIDEA, private-by-default fork
 
-A fork of [l0ng-ai/openidea](https://github.com/l0ng-ai/openidea), a desktop IDE: Rust backend, React
-frontend, Tauri shell. The owner does not trust upstream. This fork exists to run it without
-unrequested network traffic.
+A fork of l0ng-ai/openidea, a desktop IDE: Rust backend, React frontend, Tauri shell. The owner does
+not trust upstream. This fork exists to run it without unrequested network traffic.
 
 ## Rules
 
@@ -24,7 +23,8 @@ unrequested network traffic.
 1. a removal commit, whose message records the version as `Upstream-Commit: <sha>`. It is generated
    from `.claude/skills/update-ide/removed-paths.txt`; never edit it by hand;
 2. our commits, reapplied one by one on every update;
-3. a `Generated-By: sync.py` commit with the pruned `Cargo.lock`, regenerated each time.
+3. commits marked `Generated-By: sync.py`, regenerated each time: the pruned `Cargo.lock` and the docs
+   without links to the original project (`clean_docs.py`). Do not edit those by hand.
 
 Update with the `update-ide` skill. Do not merge upstream, and do not use GitHub's "Sync fork"
 button: both bring the removed files and traffic back.

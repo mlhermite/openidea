@@ -29,8 +29,7 @@ The plugin API is defined in [`wit/`](../wit/) (`openidea:plugin@1.27.0`, world
 The `openidea-plugin` tool scaffolds, builds, checks and links plugins:
 
 ```sh
-cargo install --locked --git https://github.com/l0ng-ai/openidea ide-host --bin openidea-plugin
-# in a checkout of this repository: cargo install --path crates/ide-host --bin openidea-plugin
+cargo install --locked --path crates/ide-host --bin openidea-plugin   # in a checkout of this repository
 
 openidea-plugin new my-plugin                          # Rust command plugin (SDK)
 openidea-plugin new my-theme --template theme          # also: icon-theme, language
@@ -1315,7 +1314,7 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "vX.Y.Z" }   # or { path = "…/sdk/rust/openidea-plugin" }
+openidea-plugin = { git = "…", tag = "vX.Y.Z" }   # or { path = "…/sdk/rust/openidea-plugin" }
 
 [profile.release]
 opt-level = "s"
@@ -5465,7 +5464,7 @@ in place of every publisher but `--keep`; `check` also takes a `.oiplugin`.
 The IDE's default marketplace is `plugins-index.json` of the latest release.
 Its plugins (their authors' ids and keys) are developed in their authors'
 repositories and listed through the registry,
-[l0ng-ai/openidea-plugins](https://github.com/l0ng-ai/openidea-plugins).
+l0ng-ai/openidea-plugins.
 An author registers a publisher (an id prefix, its public key and the GitHub
 accounts that may change it) and adds each plugin version by pull request;
 the registry checks the package (digest, signature, `openidea-plugin check`)

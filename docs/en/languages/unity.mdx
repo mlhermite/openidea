@@ -12,12 +12,12 @@ OpenIDEA recognizes a folder as a Unity project when it has an `Assets` folder a
     The package needs Unity 2021.3 or newer. In Unity, open **Window › Package Manager**, click **+** and choose **Install package from git URL…**, then enter:
 
     ```text
-    https://github.com/l0ng-ai/openidea-unity.git#stable
+    <git URL of the openidea-unity package>#stable
     ```
 
     `stable` is the latest release. Unity keeps the commit it installed in `Packages/packages-lock.json`: to get a newer release, install the same address again.
 
-    The package is developed in [l0ng-ai/openidea-unity](https://github.com/l0ng-ai/openidea-unity) and versioned on its own. Unity needs [Git](https://git-scm.com) on `PATH` to install it. You can also add the same URL to `Packages/manifest.json` as the value of `"com.openidea.ide"` under `dependencies`.
+    The package is developed in l0ng-ai/openidea-unity and versioned on its own. Unity needs [Git](https://git-scm.com) on `PATH` to install it. You can also add the same URL to `Packages/manifest.json` as the value of `"com.openidea.ide"` under `dependencies`.
 
   </Step>
   <Step title="Choose OpenIDEA">
@@ -142,7 +142,7 @@ With the OpenIDEA package for Unity, the IDE can refresh, play, pause and step t
    To add it in Unity instead, open **Window › Package Manager**, click **+**, choose **Install package from git URL…** and enter:
 
    ```text
-   https://github.com/l0ng-ai/openidea-unity.git#stable
+   <git URL of the openidea-unity package>#stable
    ```
 
    `stable` is the latest release. Unity keeps the commit it installed in `Packages/packages-lock.json`: to get a newer release, install the same address again.

@@ -3,7 +3,7 @@ title: "发布到市场"
 description: "默认插件市场如何构建，以及如何通过社区登记仓库上架你的插件。"
 ---
 
-IDE 默认的插件市场是最新 OpenIDEA release 附带的 `plugins-index.json`。用户在 **设置 › 插件 › 插件市场** 中浏览、按分类筛选，一键安装。其中列出的是社区登记仓库 [l0ng-ai/openidea-plugins](https://github.com/l0ng-ai/openidea-plugins) 中的插件：
+IDE 默认的插件市场是最新 OpenIDEA release 附带的 `plugins-index.json`。用户在 **设置 › 插件 › 插件市场** 中浏览、按分类筛选，一键安装。其中列出的是社区登记仓库 l0ng-ai/openidea-plugins 中的插件：
 
 - **id：**作者自己的发布者前缀，例如 `alice.*`。
 - **源码：**作者自己的仓库。
@@ -77,7 +77,7 @@ IDE 默认的插件市场是最新 OpenIDEA release 附带的 `plugins-index.jso
 
 发布新版本就是再开一个 pull request，增加一个 `[[versions]]` 表。旧 IDE 还需要的旧版本请保留：每个版本都记录了它所需的插件 API，IDE 会安装它能加载的最新版本。索引对每种 API 要求只保留最新的一个版本。删除插件文件即下架，已安装的副本仍能继续使用。
 
-这些文件格式和规则以登记仓库的 [README](https://github.com/l0ng-ai/openidea-plugins#readme) 为准，规则摘要见 [审核规则与安全](/zh/plugins/publishing/policy)。
+这些文件格式和规则以登记仓库的 README 为准，规则摘要见 [审核规则与安全](/zh/plugins/publishing/policy)。
 
 ## 为项目推荐
 

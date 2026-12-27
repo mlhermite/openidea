@@ -21,17 +21,8 @@
       {
         "label": "Marketplace",
         "href": "/plugins"
-      },
-      {
-        "label": "GitHub",
-        "href": "https://github.com/l0ng-ai/openidea"
       }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Download",
-      "href": "https://github.com/l0ng-ai/openidea/releases/latest"
-    }
+    ]
   },
   "navigation": {
     "languages": [
@@ -266,17 +257,8 @@
             {
               "label": "插件市场",
               "href": "/zh/plugins"
-            },
-            {
-              "label": "GitHub",
-              "href": "https://github.com/l0ng-ai/openidea"
             }
-          ],
-          "primary": {
-            "type": "button",
-            "label": "下载",
-            "href": "https://github.com/l0ng-ai/openidea/releases/latest"
-          }
+          ]
         },
         "tabs": [
           {
@@ -506,11 +488,5 @@
     { "source": "/zh/home", "destination": "/zh" },
     { "source": "/en/plugins/examples", "destination": "/en/plugins/overview" },
     { "source": "/zh/plugins/examples", "destination": "/zh/plugins/overview" }
-  ],
-  "footer": {
-    "socials": {
-      "github": "https://github.com/l0ng-ai/openidea",
-      "discord": "https://discord.gg/AsZqMgxZm"
-    }
-  }
+  ]
 }

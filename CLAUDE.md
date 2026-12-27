@@ -39,16 +39,16 @@ Upstream merges hundreds of commits a day, and ours must survive that, so:
 
 ## Where traffic is cut
 
-| What | Where |
-| --- | --- |
-| App updater | `plugins.updater.endpoints` is empty in `src-tauri/tauri.conf.json` |
-| All background lookups | `background_requests_blocked` in `crates/ide-host/src/lib.rs`, the hook in `crates/ide-host/src/project.rs`, `src/platform/backgroundRequests.ts` |
-| Pairing relays | `pairing_relays` and `endpoint_builder` in `crates/ide-pair/src/lib.rs` |
-| AI usage endpoints | `crates/ide-agent/src/quota/mod.rs` |
-| GitHub login on downloads | `Http::new` in `crates/ide-tools/src/process.rs` |
-| Language server downloads | `crates/ide-lsp/src/offline.rs` |
-| Images in GitHub comments | `src/features/github/ui/Markdown.tsx` |
-| OpenIDEA account server | `service_url` in `crates/ide-account/src/lib.rs` |
+| What                      | Where                                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App updater               | `plugins.updater.endpoints` is empty in `src-tauri/tauri.conf.json`                                                                               |
+| All background lookups    | `background_requests_blocked` in `crates/ide-host/src/lib.rs`, the hook in `crates/ide-host/src/project.rs`, `src/platform/backgroundRequests.ts` |
+| Pairing relays            | `pairing_relays` and `endpoint_builder` in `crates/ide-pair/src/lib.rs`                                                                           |
+| AI usage endpoints        | `crates/ide-agent/src/quota/mod.rs`                                                                                                               |
+| GitHub login on downloads | `Http::new` in `crates/ide-tools/src/process.rs`                                                                                                  |
+| Language server downloads | `crates/ide-lsp/src/offline.rs`                                                                                                                   |
+| Images in GitHub comments | `src/features/github/ui/Markdown.tsx`                                                                                                             |
+| OpenIDEA account server   | `service_url` in `crates/ide-account/src/lib.rs`                                                                                                  |
 
 Still connects, on the user's action: installing tools and plugins, opening the Plugins page,
 package search, Git remotes, GitHub views (avatars included), databases, the HTTP client, SSH, AI
@@ -85,11 +85,11 @@ connections; only a firewall sees those.
 
 ## Commands (only when the user asks to run them)
 
-| Task | Command |
-| --- | --- |
-| Install frontend packages | `pnpm install` |
-| Frontend tests / types / lint | `pnpm test` / `pnpm typecheck` / `pnpm lint` |
-| Rust tests | `cargo test -p <crate>` or `cargo test --workspace` |
-| Release app | `pnpm tauri build` |
+| Task                          | Command                                             |
+| ----------------------------- | --------------------------------------------------- |
+| Install frontend packages     | `pnpm install`                                      |
+| Frontend tests / types / lint | `pnpm test` / `pnpm typecheck` / `pnpm lint`        |
+| Rust tests                    | `cargo test -p <crate>` or `cargo test --workspace` |
+| Release app                   | `pnpm tauri build`                                  |
 
 Tool versions are in `mise.toml`.
